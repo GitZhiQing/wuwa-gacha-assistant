@@ -7,8 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { openExternalUrl, isTauri } from "@/lib/tauri";
 import { ChevronDown, ChevronRight, ClipboardPaste } from "lucide-react";
 import type { UserParams } from "@/lib/types";
+
+/** 「如何获取？」帮助文档地址 */
+const HELP_DOC_URL =
+  "https://github.com/GitZhiQing/wuwa-gacha-assistant/blob/main/.docs/%E9%80%9A%E8%BF%87%E4%BA%91%E9%B8%A3%E6%BD%AE%E8%8E%B7%E5%8F%96%E8%AF%B7%E6%B1%82%E5%8F%82%E6%95%B0.md";
 
 /** JSON 粘贴数据中可能出现的字段名映射到表单字段 */
 const FIELD_ALIASES: Record<string, keyof UserParams> = {
@@ -106,14 +111,24 @@ export function PlayerForm({ initialParams, onSubmit, disabled }: PlayerFormProp
         <CardTitle>玩家参数配置</CardTitle>
         <CardDescription>
           可通过浏览器开发者工具从云鸣潮页面抓包获取如下参数。
-          <button
-            type="button"
-            className="ml-1 text-primary underline cursor-pointer"
-            onClick={() => {
-              // TODO: 显示帮助面板
-            }}>
+          <a
+            href={HELP_DOC_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              // Tauri webview 无浏览器外壳，<a target="_blank"> 会被静默拦截。
+              // 拦截默认行为，改用 opener 插件唤起系统默认浏览器。
+              if (isTauri()) {
+                e.preventDefault();
+                openExternalUrl(HELP_DOC_URL).catch(() => {
+                  toast.error("无法打开链接");
+                });
+              }
+            }}
+            className="ml-1 text-primary underline underline-offset-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
+          >
             如何获取？
-          </button>
+          </a>
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -32,3 +32,19 @@ export async function getInvoke() {
   }
   throw new Error("Tauri API not available in browser");
 }
+
+/**
+ * 打开外部 URL。
+ *
+ * Tauri 桌面环境的 webview 没有浏览器外壳，`<a target="_blank">` 默认无法打开
+ * 系统浏览器（会被静默拦截）。因此在 Tauri 中通过 opener 插件唤起系统默认浏览器；
+ * 浏览器模式下（npm run dev）回退到 window.open。
+ */
+export async function openExternalUrl(url: string): Promise<void> {
+  if (isTauri()) {
+    const { openUrl } = await import("@tauri-apps/plugin-opener");
+    await openUrl(url);
+    return;
+  }
+  window.open(url, "_blank", "noopener,noreferrer");
+}
