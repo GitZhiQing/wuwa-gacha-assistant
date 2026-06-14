@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGachaStore } from "@/store/gacha-store";
 import { useGachaInit } from "@/hooks/useGachaInit";
+import { useUrlNumberParam } from "@/lib/use-url-state";
 import { POOL_TYPE_MAP } from "@/lib/constants";
 
 /** 无数据卡池的提示消息 */
@@ -30,17 +31,17 @@ export default function AnalysisPage() {
   const { allRecords, poolAnalyses, isLoading } = useGachaStore();
   const { hasData } = useGachaInit({ redirectIfNoParams: true });
 
-  const [activeTab, setActiveTab] = useState(1);
+  const [activeTab, setActiveTab] = useUrlNumberParam("pool", 1);
 
-  // 选择第一个有数据的 Tab
+  // 仅当 URL 未指定 pool、或指定 pool 无数据时，才回退到第一个有数据的 Tab
   useEffect(() => {
-    if (allRecords.size > 0) {
+    if (allRecords.size > 0 && !allRecords.has(activeTab)) {
       const firstAvailable = ANALYSIS_POOLS.find((pt) =>
         allRecords.has(pt)
       );
       if (firstAvailable) setActiveTab(firstAvailable);
     }
-  }, [allRecords]);
+  }, [allRecords, activeTab, setActiveTab]);
 
   const availablePools = new Set(allRecords.keys());
   const currentAnalysis = poolAnalyses.get(activeTab);

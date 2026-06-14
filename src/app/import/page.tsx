@@ -22,6 +22,7 @@ import { saveParams } from "@/lib/params";
 import { fetchGachaData } from "@/lib/api";
 import { saveRecordsIncremental, clearAllData } from "@/lib/db";
 import { isTauri } from "@/lib/tauri";
+import { useUrlNumberArrayParam } from "@/lib/use-url-state";
 import type { UserParams, PoolApiResponse } from "@/lib/types";
 
 type Step = "params" | "pools" | "syncing";
@@ -37,7 +38,10 @@ export default function ImportPage() {
   const [userParams, setUserParams] = useState<UserParams | null>(
     savedParams ?? null
   );
-  const [selectedPools, setSelectedPools] = useState<number[]>([1, 2]);
+  const [selectedPools, setSelectedPools] = useUrlNumberArrayParam("pools", [
+    1,
+    2,
+  ]);
   const [syncResults, setSyncResults] = useState<
     { pool: string; newCount: number; error?: string }[]
   >([]);
