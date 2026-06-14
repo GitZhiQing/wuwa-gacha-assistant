@@ -29,6 +29,7 @@ export function PoolTabs({
             <TabsTrigger
               key={pt}
               value={String(pt)}
+              disabled={!hasData}
               className={`flex-1 ${!hasData ? "text-muted-foreground/50" : ""}`}
             >
               {info?.tabLabel ?? `类型${pt}`}

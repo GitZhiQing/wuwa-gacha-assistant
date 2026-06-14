@@ -40,9 +40,9 @@ export function OwnedList({
           <p className="text-sm text-muted-foreground">{emptyText}</p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
-            {items.map((item) => (
+            {items.map((item, index) => (
               <Badge
-                key={item}
+                key={`${item}-${index}`}
                 variant={variant === "secondary" ? "secondary" : undefined}
                 className={
                   variant === "gold"

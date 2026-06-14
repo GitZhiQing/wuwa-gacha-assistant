@@ -66,25 +66,28 @@ export function TitleBar() {
 
       <div className="flex h-full">
         <button
+          type="button"
           onClick={handleMinimize}
-          className="inline-flex h-full w-11 items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          className="inline-flex h-full w-11 items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           aria-label="最小化"
         >
-          <Minus className="h-3.5 w-3.5" />
+          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
         <button
+          type="button"
           onClick={handleMaximize}
-          className="inline-flex h-full w-11 items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          className="inline-flex h-full w-11 items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           aria-label="最大化"
         >
-          <Square className="h-3 w-3" />
+          <Square className="h-3 w-3" aria-hidden="true" />
         </button>
         <button
+          type="button"
           onClick={handleClose}
-          className="inline-flex h-full w-11 items-center justify-center text-muted-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
+          className="inline-flex h-full w-11 items-center justify-center text-muted-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           aria-label="关闭"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
     </div>

@@ -32,7 +32,7 @@ function PoolSection({ analysis, poolType }: { analysis: PoolAnalysis; poolType:
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
-          {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
+          {Icon && <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
           <span>{info?.name ?? `卡池 ${poolType}`}</span>
           <span className="ml-auto flex items-baseline gap-0.5">
             <span className="text-base font-bold tabular-nums">{analysis.totalPulls}</span>
@@ -81,7 +81,7 @@ export default function OverviewPage() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center space-y-4">
-          <BarChart3 className="mx-auto h-12 w-12 text-muted-foreground" />
+          <BarChart3 className="mx-auto h-12 w-12 text-muted-foreground" aria-hidden="true" />
           <h2 className="text-xl font-semibold">暂无抽卡数据</h2>
           <p className="text-muted-foreground">请先导入你的抽卡记录</p>
           <Button onClick={() => router.push("/import")}>前往导入</Button>
@@ -111,7 +111,7 @@ export default function OverviewPage() {
       {/* 头部 */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">概览</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-balance">概览</h1>
           {lastSyncAt && (
             <p className="text-sm text-muted-foreground">
               上次同步：{new Date(lastSyncAt).toLocaleString("zh-CN")}
@@ -134,7 +134,7 @@ export default function OverviewPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-              <TrendingUp className="h-4 w-4" />
+              <TrendingUp className="h-4 w-4" aria-hidden="true" />
               平均出金
             </CardTitle>
           </CardHeader>

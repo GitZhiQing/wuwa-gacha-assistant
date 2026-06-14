@@ -24,6 +24,7 @@
     --gold: 44 82% 72%;
     --gold-foreground: 0 0% 9%;
     --radius: 0.5rem;
+    color-scheme: light;
   }
 
   .dark {
@@ -46,6 +47,7 @@
     --ring: 0 0% 83.1%;
     --gold: 44 82% 72%;
     --gold-foreground: 0 0% 9%;
+    color-scheme: dark;
   }
 }
 
@@ -81,5 +83,17 @@
 
   *::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--muted-foreground));
+  }
+}
+
+/* 尊重系统的「减少动态效果」偏好：禁用动画与过渡 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

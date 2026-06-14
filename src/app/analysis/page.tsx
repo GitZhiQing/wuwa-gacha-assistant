@@ -75,7 +75,7 @@ export default function AnalysisPage() {
   return (
     <div className="space-y-6 p-6 pt-12">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">卡池分析</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-balance">卡池分析</h1>
         <p className="text-sm text-muted-foreground">
           查看各卡池的详细抽卡数据与分析
         </p>

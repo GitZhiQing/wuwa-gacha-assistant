@@ -154,7 +154,7 @@ export default function ImportPage() {
   if (paramsLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-muted-foreground">加载中...</p>
+        <p className="text-muted-foreground">加载中…</p>
       </div>
     );
   }
@@ -164,7 +164,7 @@ export default function ImportPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6 p-6 pt-12">
       <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight">数据导入</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-balance">数据导入</h1>
         <p className="mt-2 text-muted-foreground">
           从官方 API 拉取你的抽卡记录
         </p>
@@ -208,7 +208,7 @@ export default function ImportPage() {
               onClick={handleSync}
               disabled={isSyncing || selectedPools.length === 0}
             >
-              {isSyncing ? "同步中..." : "一键同步数据"}
+              {isSyncing ? "同步中…" : "一键同步数据"}
             </Button>
           )}
 
@@ -247,11 +247,11 @@ export default function ImportPage() {
           <Card>
             <CardHeader>
               <CardTitle>
-                {isSyncing ? "正在同步..." : syncError ? "同步失败" : "同步完成"}
+                {isSyncing ? "正在同步…" : syncError ? "同步失败" : "同步完成"}
               </CardTitle>
               <CardDescription>
                 {isSyncing
-                  ? "正在从官方 API 拉取抽卡记录..."
+                  ? "正在从官方 API 拉取抽卡记录…"
                   : syncError
                     ? `错误信息：${syncError}`
                     : totalNew > 0

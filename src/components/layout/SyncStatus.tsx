@@ -8,9 +8,11 @@ export function SyncStatus() {
 
   if (isSyncing) {
     return (
-      <Badge variant="secondary" className="animate-pulse">
-        同步中...
-      </Badge>
+      <span role="status" aria-live="polite">
+        <Badge variant="secondary" className="animate-pulse">
+          同步中…
+        </Badge>
+      </span>
     );
   }
 

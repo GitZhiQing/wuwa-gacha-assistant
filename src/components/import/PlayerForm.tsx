@@ -122,26 +122,29 @@ export function PlayerForm({ initialParams, onSubmit, disabled }: PlayerFormProp
           <div className="rounded-md border">
             <button
               type="button"
-              className="flex w-full items-center justify-between px-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              aria-expanded={jsonExpanded}
+              aria-controls="json-paste-region"
+              className="flex w-full items-center justify-between px-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-t-md"
               onClick={() => setJsonExpanded((v) => !v)}>
               <span className="flex items-center gap-1.5">
-                <ClipboardPaste className="h-4 w-4" />
+                <ClipboardPaste className="h-4 w-4" aria-hidden="true" />
                 快速填入（粘贴 JSON）
               </span>
               {jsonExpanded ? (
-                <ChevronDown className="h-4 w-4" />
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
 
             {jsonExpanded && (
-              <div className="border-t px-3 py-3 space-y-2">
+              <div id="json-paste-region" className="border-t px-3 py-3 space-y-2">
                 <textarea
                   className={cn(
                     "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
                     "resize-y",
                   )}
+                  aria-label="粘贴 JSON 数据"
                   placeholder={`粘贴抓包获取的 JSON 数据，例如：\n{"playerId":"...","serverId":"...","cardPoolId":"...","recordId":"..."}`}
                   value={jsonText}
                   onChange={(e) => {
@@ -170,7 +173,11 @@ export function PlayerForm({ initialParams, onSubmit, disabled }: PlayerFormProp
             <Label htmlFor="playerId">Player ID（玩家 ID）</Label>
             <Input
               id="playerId"
-              placeholder="请输入 Player ID"
+              name="playerId"
+              autoComplete="off"
+              spellCheck={false}
+              inputMode="numeric"
+              placeholder="请输入 Player ID…"
               value={form.playerId}
               onChange={(e) => updateField("playerId", e.target.value)}
               disabled={disabled}
@@ -180,7 +187,11 @@ export function PlayerForm({ initialParams, onSubmit, disabled }: PlayerFormProp
             <Label htmlFor="serverId">Server ID（服务器 ID）</Label>
             <Input
               id="serverId"
-              placeholder="请输入 Server ID"
+              name="serverId"
+              autoComplete="off"
+              spellCheck={false}
+              inputMode="numeric"
+              placeholder="请输入 Server ID…"
               value={form.serverId}
               onChange={(e) => updateField("serverId", e.target.value)}
               disabled={disabled}
@@ -190,7 +201,11 @@ export function PlayerForm({ initialParams, onSubmit, disabled }: PlayerFormProp
             <Label htmlFor="cardPoolId">Card Pool ID</Label>
             <Input
               id="cardPoolId"
-              placeholder="请输入 Card Pool ID"
+              name="cardPoolId"
+              autoComplete="off"
+              spellCheck={false}
+              inputMode="numeric"
+              placeholder="请输入 Card Pool ID…"
               value={form.cardPoolId}
               onChange={(e) => updateField("cardPoolId", e.target.value)}
               disabled={disabled}
@@ -200,7 +215,11 @@ export function PlayerForm({ initialParams, onSubmit, disabled }: PlayerFormProp
             <Label htmlFor="recordId">Record ID</Label>
             <Input
               id="recordId"
-              placeholder="请输入 Record ID"
+              name="recordId"
+              autoComplete="off"
+              spellCheck={false}
+              inputMode="numeric"
+              placeholder="请输入 Record ID…"
               value={form.recordId}
               onChange={(e) => updateField("recordId", e.target.value)}
               disabled={disabled}
