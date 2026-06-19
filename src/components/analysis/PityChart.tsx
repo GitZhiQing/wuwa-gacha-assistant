@@ -24,14 +24,20 @@ export function PityChart({ entries }: PityChartProps) {
     );
   }
 
-  // 将 pity 分到 10 抽一组的区间
+  // 将 pity 分到 10 抽一组的区间；硬保底为 80，超出视作异常单列一档
   const buckets: Record<string, number> = {};
   for (let i = 0; i < 80; i += 10) {
     const label = `${i + 1}-${Math.min(i + 10, 80)}`;
     buckets[label] = 0;
   }
+  const OVERFLOW_LABEL = "81+";
+  buckets[OVERFLOW_LABEL] = 0;
 
   for (const entry of entries) {
+    if (entry.pityCount > 80) {
+      buckets[OVERFLOW_LABEL] = (buckets[OVERFLOW_LABEL] || 0) + 1;
+      continue;
+    }
     const bucketIdx = Math.min(
       Math.floor((entry.pityCount - 1) / 10),
       7

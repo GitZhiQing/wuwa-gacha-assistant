@@ -43,7 +43,7 @@ export function PoolStats({ analysis }: PoolStatsProps) {
       {!hasWarp && (
         <StatItem
           label="距保底"
-          value={`${80 - analysis.currentPity} 抽`}
+          value={`${Math.max(0, 80 - analysis.currentPity)} 抽`}
           sub={`已垫 ${analysis.currentPity} 抽`}
         />
       )}

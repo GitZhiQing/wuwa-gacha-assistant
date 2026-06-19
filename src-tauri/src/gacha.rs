@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::time::Duration;
 use tauri_plugin_http::reqwest;
 
 const API_URL: &str = "https://gmserver-api.aki-game2.com/gacha/record/query";
@@ -57,6 +58,14 @@ pub async fn fetch_gacha_data(
 ) -> Result<Vec<PoolApiResponse>, String> {
     let mut results = Vec::new();
 
+    // 复用单个 Client（连接池/TLS 会话），避免每个卡池都重新握手；
+    // 设置超时，防止单个卡池挂起导致整个同步无限转圈。
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(30))
+        .connect_timeout(Duration::from_secs(10))
+        .build()
+        .map_err(|e| format!("build http client failed: {}", e))?;
+
     for &pool_type in &pool_types {
         if pool_type < 1 || pool_type > 11 {
             continue;
@@ -73,7 +82,7 @@ pub async fn fetch_gacha_data(
             "recordId": record_id,
         });
 
-        match reqwest::Client::new()
+        match client
             .post(API_URL)
             .header("accept", "application/json, text/plain, */*")
             .header("accept-encoding", "gzip, deflate, br, zstd")

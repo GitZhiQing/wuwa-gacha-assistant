@@ -27,12 +27,15 @@ export function analyzePool(
   const totalFiveStars = fiveStarEntries.length;
   const lostCount = fiveStarEntries.filter((e) => e.isLost50_50).length;
 
-  // 平均出货抽数
+  // 平均出货抽数 = 相邻两次出金的平均间隔。
+  // 首个五星的 pityCount 是从池子起点算的绝对抽数（无前序五星），不是真实出货间隔，
+  // 会系统性抬高均值，因此聚合时排除它（仅累加 index >= 1 的五星）。
+  const gapEntries = fiveStarEntries.slice(1);
   const avgPity =
-    totalFiveStars > 0
+    gapEntries.length > 0
       ? Math.round(
-          (fiveStarEntries.reduce((s, e) => s + e.pityCount, 0) /
-            totalFiveStars) *
+          (gapEntries.reduce((s, e) => s + e.pityCount, 0) /
+            gapEntries.length) *
             10
         ) / 10
       : 0;
@@ -185,7 +188,9 @@ export function calculateOverview(
 ): OverviewStats {
   let totalPulls = 0;
   let totalFiveStars = 0;
-  let totalFiveStarPulls = 0;
+  // 相邻出金间隔聚合：排除每个池的首个五星（其 pityCount 是从池子起点算的绝对抽数）
+  let gapSum = 0;
+  let gapCount = 0;
   const ownedLimitedChars = new Set<string>();
   const ownedLimitedWeapons = new Set<string>();
   const ownedStandardChars = new Set<string>();
@@ -200,9 +205,13 @@ export function calculateOverview(
     const info = POOL_TYPE_MAP[poolType];
     if (!info) continue;
 
-    for (const entry of analysis.fiveStarEntries) {
+    analysis.fiveStarEntries.forEach((entry, i) => {
       totalFiveStars++;
-      totalFiveStarPulls += entry.pityCount;
+      // 首个五星不含真实间隔，排除
+      if (i > 0) {
+        gapSum += entry.pityCount;
+        gapCount++;
+      }
 
       if (entry.resourceType === "角色") {
         if (entry.isLimited) {
@@ -218,16 +227,14 @@ export function calculateOverview(
           ownedStandardWeapons.add(entry.name);
         }
       }
-    }
+    });
   }
 
   return {
     totalPulls,
     totalFiveStars,
     avgPity:
-      totalFiveStars > 0
-        ? Math.round((totalFiveStarPulls / totalFiveStars) * 10) / 10
-        : 0,
+      gapCount > 0 ? Math.round((gapSum / gapCount) * 10) / 10 : 0,
     ownedLimitedChars: [...ownedLimitedChars],
     ownedLimitedWeapons: [...ownedLimitedWeapons],
     ownedStandardChars: [...ownedStandardChars],

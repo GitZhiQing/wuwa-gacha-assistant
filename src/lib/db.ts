@@ -69,6 +69,14 @@ async function getTauriDb() {
 // 浏览器内存实现（仅供开发预览 / 不会持久化）
 // ============================================================
 
+/**
+ * 记录去重键：同池内 resource_id + pull_time + quality 三者相同视为同一条。
+ * 加 quality 是为防范连抽时「同秒同物品」的边角情况。
+ */
+function dedupKey(resourceId: number, time: string, quality: number): string {
+  return `${resourceId}|${time}|${quality}`;
+}
+
 class InMemoryDb implements DbInterface {
   private records: Map<string, GachaRecordRow[]> = new Map();
   private meta: Map<string, SyncMeta> = new Map();
@@ -104,19 +112,37 @@ class InMemoryDb implements DbInterface {
   ): Promise<number> {
     const k = this.key(userId, poolType);
     const existing = this.records.get(k) ?? [];
-    const existingCount = existing.length;
-    const apiTotal = apiRecords.length;
-    const newCount = apiTotal - existingCount;
 
-    if (newCount <= 0) return 0;
+    // 基于内容键去重：API 窗口滑动时也能正确识别「真正缺失」的记录，
+    // 而不依赖「API 数组单调增长」的位置推断。
+    const existingKeys = new Set(
+      existing.map((r) => dedupKey(r.resource_id, r.pull_time, r.quality))
+    );
 
-    const newRecords = apiRecords.slice(0, newCount);
-    let nextSort = existing.length > 0
-      ? Math.max(...existing.map((r) => r.sort_order)) + 1
-      : 0;
+    // apiRecords 按时间从新到旧返回；过滤出尚未存在的记录（保持原顺序）
+    const toInsert = apiRecords.filter(
+      (r) => !existingKeys.has(dedupKey(r.resourceId, r.time, r.qualityLevel))
+    );
 
-    for (let i = newRecords.length - 1; i >= 0; i--) {
-      const r = newRecords[i];
+    if (toInsert.length === 0) {
+      this.meta.set(k, {
+        user_id: userId,
+        pool_type: poolType,
+        total_count: existing.length,
+        last_sync_at: new Date().toISOString(),
+      });
+      return 0;
+    }
+
+    // 从旧到新插入（与既有时间顺序保持一致），sort_order 单调递增
+    let nextSort =
+      existing.length > 0
+        ? Math.max(...existing.map((r) => r.sort_order)) + 1
+        : 0;
+
+    // toInsert 当前为「新→旧」，反转后从最旧开始 push
+    for (let i = toInsert.length - 1; i >= 0; i--) {
+      const r = toInsert[i];
       existing.push({
         id: this.nextId++,
         user_id: userId,
@@ -136,11 +162,11 @@ class InMemoryDb implements DbInterface {
     this.meta.set(k, {
       user_id: userId,
       pool_type: poolType,
-      total_count: apiTotal,
+      total_count: existing.length,
       last_sync_at: new Date().toISOString(),
     });
 
-    return newCount;
+    return toInsert.length;
   }
 
   async clearAllData(userId: string): Promise<void> {
@@ -192,20 +218,43 @@ async function getDbImpl(): Promise<DbInterface> {
       },
       async saveRecordsIncremental(userId, poolType, poolName, apiRecords) {
         if (apiRecords.length === 0) return 0;
-        const existingCount = await this.getRecordCount(userId, poolType);
-        const apiTotal = apiRecords.length;
-        const newCount = apiTotal - existingCount;
-        if (newCount <= 0) return 0;
 
-        const newRecords = apiRecords.slice(0, newCount);
+        // 已存记录的去重键集合
+        const existingRows = await sqliteDb.select<
+          { resource_id: number; pull_time: string; quality: number }[]
+        >(
+          `SELECT resource_id, pull_time, quality FROM gacha_records WHERE user_id = $1 AND pool_type = $2`,
+          [userId, poolType]
+        );
+        const existingKeys = new Set(
+          existingRows.map((r) =>
+            dedupKey(r.resource_id, r.pull_time, r.quality)
+          )
+        );
+
+        // 过滤出真正缺失的记录（apiRecords 按时间从新到旧）
+        const toInsert = apiRecords.filter(
+          (r) =>
+            !existingKeys.has(dedupKey(r.resourceId, r.time, r.qualityLevel))
+        );
+
+        if (toInsert.length === 0) {
+          await sqliteDb.execute(
+            `INSERT OR REPLACE INTO sync_meta (user_id, pool_type, total_count, last_sync_at) VALUES ($1, $2, $3, datetime('now'))`,
+            [userId, poolType, existingRows.length]
+          );
+          return 0;
+        }
+
         const maxSortRows = await sqliteDb.select<[{ max_sort: number | null }]>(
           `SELECT MAX(sort_order) as max_sort FROM gacha_records WHERE user_id = $1 AND pool_type = $2`,
           [userId, poolType]
         );
         let nextSort = (maxSortRows[0]?.max_sort ?? -1) + 1;
 
-        for (let i = newRecords.length - 1; i >= 0; i--) {
-          const r = newRecords[i];
+        // 从旧到新插入：toInsert 当前为「新→旧」，反转后从最旧开始写入
+        for (let i = toInsert.length - 1; i >= 0; i--) {
+          const r = toInsert[i];
           await sqliteDb.execute(
             `INSERT INTO gacha_records (user_id, pool_type, pool_name, resource_id, quality, res_type, name, pull_time, sort_order)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
@@ -216,10 +265,10 @@ async function getDbImpl(): Promise<DbInterface> {
 
         await sqliteDb.execute(
           `INSERT OR REPLACE INTO sync_meta (user_id, pool_type, total_count, last_sync_at) VALUES ($1, $2, $3, datetime('now'))`,
-          [userId, poolType, apiTotal]
+          [userId, poolType, existingRows.length + toInsert.length]
         );
 
-        return newCount;
+        return toInsert.length;
       },
       async clearAllData(userId) {
         await sqliteDb.execute(`DELETE FROM gacha_records WHERE user_id = $1`, [userId]);
