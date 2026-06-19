@@ -63,7 +63,7 @@ export const POOL_TYPE_MAP: Record<number, PoolTypeInfo> = {
     isLimited: true,
     hasWarp: true,
     resourceType: "角色",
-    tabLabel: "角色唤取",
+    tabLabel: "角色活动",
   },
   2: {
     type: 2,
@@ -71,7 +71,7 @@ export const POOL_TYPE_MAP: Record<number, PoolTypeInfo> = {
     isLimited: true,
     hasWarp: false,
     resourceType: "武器",
-    tabLabel: "武器唤取",
+    tabLabel: "武器活动",
   },
   3: {
     type: 3,
