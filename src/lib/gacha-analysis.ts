@@ -4,11 +4,7 @@ import type {
   OverviewStats,
   PoolAnalysis,
 } from "./types";
-import {
-  LIMITED_CHAR_SET,
-  STANDARD_CHAR_SET,
-  POOL_TYPE_MAP,
-} from "./constants";
+import { STANDARD_CHAR_SET, POOL_TYPE_MAP } from "./constants";
 
 // ============================================================
 // 卡池分析
@@ -78,7 +74,9 @@ function calculatePity(
     pityCounter++;
 
     if (r.quality === 5 && r.res_type === "角色") {
-      let isLimited = LIMITED_CHAR_SET.has(r.name);
+      // 判定基准为「常驻」封闭集合：不在常驻名单内即为限定。
+      // 这样新增限定角色无需手动维护名单即可正确识别。
+      let isLimited = !STANDARD_CHAR_SET.has(r.name);
       let isLost50_50 = false;
       let wasGuaranteed = false;
 
@@ -93,13 +91,12 @@ function calculatePity(
           if (isLimited) {
             // 没歪
             guarantee = false;
-          } else if (STANDARD_CHAR_SET.has(r.name)) {
-            // 歪了
+          } else {
+            // 歪了（常驻角色）
             isLost50_50 = true;
             wasGuaranteed = false;
             guarantee = true;
           }
-          // else: 既不是限定也不是常驻角色（不应发生，保守处理）
         }
       }
 
