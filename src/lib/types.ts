@@ -83,6 +83,8 @@ export interface PoolAnalysis {
   fiveStarEntries: FiveStarEntry[];
   totalFiveStars: number;
   lostCount: number;
+  /** 小保底尝试次数（出金时不在大保底状态的五星数），用作歪卡率的分母 */
+  fiftyFiftyAttempts: number;
   avgPity: number;
   currentPity: number;
   currentGuarantee: boolean;

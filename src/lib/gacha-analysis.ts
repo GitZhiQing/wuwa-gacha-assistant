@@ -26,6 +26,10 @@ export function analyzePool(
   const fiveStarEntries = calculatePity(records, hasWarp);
   const totalFiveStars = fiveStarEntries.length;
   const lostCount = fiveStarEntries.filter((e) => e.isLost50_50).length;
+  // 小保底尝试次数 = 出金时不在大保底状态的五星数。
+  // 每个这样的五星都触发一次 50/50 判定；大保底出金（wasGuaranteed）是上一次歪的兑现，
+  // 不应计入歪卡率的分母。歪卡率 = 歪掉的小保底数 / 小保底尝试次数。
+  const fiftyFiftyAttempts = fiveStarEntries.filter((e) => !e.wasGuaranteed).length;
 
   // 平均出货抽数 = 相邻两次出金的平均间隔。
   // 首个五星的 pityCount 是从池子起点算的绝对抽数（无前序五星），不是真实出货间隔，
@@ -51,6 +55,7 @@ export function analyzePool(
     fiveStarEntries,
     totalFiveStars,
     lostCount,
+    fiftyFiftyAttempts,
     avgPity,
     currentPity,
     currentGuarantee,

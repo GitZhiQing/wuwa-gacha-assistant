@@ -9,10 +9,14 @@ interface PoolStatsProps {
 export function PoolStats({ analysis }: PoolStatsProps) {
   const info = POOL_TYPE_MAP[analysis.poolType];
   const hasWarp = info?.hasWarp ?? false;
+  // 歪卡率 = 小保底歪率：分母用小保底尝试次数（不含大保底出金），
+  // 这样「歪了之后大保底出的限定」不会稀释分母，符合「只要小保底歪了就算歪」。
+  // fiftyFiftyAttempts 可能在升级前的旧分析缓存中缺失，现场兜底计算。
+  const attempts =
+    analysis.fiftyFiftyAttempts ??
+    analysis.fiveStarEntries.filter((e) => !e.wasGuaranteed).length;
   const warpRate =
-    analysis.totalFiveStars > 0
-      ? Math.round((analysis.lostCount / analysis.totalFiveStars) * 1000) / 10
-      : 0;
+    attempts > 0 ? Math.round((analysis.lostCount / attempts) * 1000) / 10 : 0;
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
@@ -23,7 +27,7 @@ export function PoolStats({ analysis }: PoolStatsProps) {
           <StatItem
             label="歪卡率"
             value={`${warpRate}%`}
-            sub={`${analysis.lostCount}/${analysis.totalFiveStars}`}
+            sub={`${analysis.lostCount}/${attempts}`}
           />
         </>
       )}
