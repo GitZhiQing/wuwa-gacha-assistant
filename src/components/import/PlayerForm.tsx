@@ -31,11 +31,19 @@ const FIELD_ALIASES: Record<string, keyof UserParams> = {
 
 interface PlayerFormProps {
   initialParams?: UserParams | null;
+  /** 「保存参数」（不触发同步）。当 onSync 存在时不会作为主按钮使用。 */
   onSubmit: (params: UserParams) => void;
+  /** 「保存参数并立即同步」。传入后主按钮文案变为「一键同步数据」并走此回调。 */
+  onSync?: (params: UserParams) => void;
   disabled?: boolean;
 }
 
-export function PlayerForm({ initialParams, onSubmit, disabled }: PlayerFormProps) {
+export function PlayerForm({
+  initialParams,
+  onSubmit,
+  onSync,
+  disabled,
+}: PlayerFormProps) {
   const [form, setForm] = useState<UserParams>({
     playerId: initialParams?.playerId ?? "",
     serverId: initialParams?.serverId ?? "",
@@ -51,7 +59,10 @@ export function PlayerForm({ initialParams, onSubmit, disabled }: PlayerFormProp
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isValid) onSubmit(form);
+    if (!isValid) return;
+    // 优先走「保存并同步」，否则仅「保存参数」
+    if (onSync) onSync(form);
+    else onSubmit(form);
   };
 
   const updateField = (field: keyof UserParams, value: string) => {
@@ -240,8 +251,16 @@ export function PlayerForm({ initialParams, onSubmit, disabled }: PlayerFormProp
               disabled={disabled}
             />
           </div>
-          <Button type="submit" disabled={!isValid || disabled} className="w-full">
-            保存并继续
+          <Button
+            type="submit"
+            size="lg"
+            disabled={!isValid || disabled}
+            className="w-full">
+            {disabled
+              ? "同步中…"
+              : onSync
+                ? "一键同步数据"
+                : "保存参数"}
           </Button>
         </form>
       </CardContent>
