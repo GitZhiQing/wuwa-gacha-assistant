@@ -1,4 +1,8 @@
-# 鸣潮抽卡助手
+# 鸣潮抽卡助手（已归档）
+
+> [!IMPORTANT]
+> 本项目已归档，不再维护。新版已迁移至 [GitZhiQing/wuwa-gacha-assistant-pro](https://github.com/GitZhiQing/wuwa-gacha-assistant-pro)：
+> 内置 1.0～4.0 完整卡池数据与简体中文主视觉，支持一键同步本旧版助手的历史抽卡数据。
 
 桌面端《鸣潮》抽卡记录分析工具，支持多卡池数据拉取、歪卡统计与保底追踪。
 
